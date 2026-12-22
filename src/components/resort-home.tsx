@@ -1207,7 +1207,7 @@ export function WhyChooseUs() {
       aria-labelledby="why-choose-heading"
       className="scroll-mt-[65px] bg-deep text-primary-foreground sm:scroll-mt-[69px]"
     >
-      <div className="mx-auto grid max-w-[82rem] gap-8 px-5 py-12 md:px-8 md:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12">
+      <div className="mx-auto grid max-w-[82rem] gap-8 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12 lg:py-22">
         <div>
           <div>
             <p
@@ -1237,7 +1237,7 @@ export function WhyChooseUs() {
 
           <div className="mt-7 grid gap-x-6 sm:grid-cols-2">
             {reasons.map(({ icon: Icon, title, copy }) => (
-              <article key={title} className="flex items-start gap-3 border-t border-white/15 py-3">
+              <article key={title} className="flex items-start gap-3 border-t border-white/15 py-4">
                 <Icon size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                 <div>
                   <h3 className="font-sans text-sm font-semibold">{title}</h3>
