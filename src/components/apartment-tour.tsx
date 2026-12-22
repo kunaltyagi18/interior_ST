@@ -171,16 +171,12 @@ export function ApartmentTour() {
     let writtenY = -1;
     let raf = 0;
     let lastTime = 0;
-    let lastWheelAt = -Infinity;
-    let passWheel = false;
-    let swipe: { x: number; y: number; handled: boolean } | null = null;
     let pendingStop: number | null = null;
     let filmFile: string | null = null;
     let filmWait: ReturnType<typeof setTimeout> | undefined;
     let jump: { from: number; start: number; duration: number } | null = null;
 
-    // Leave a little room to see the balcony before the page moves on.
-    const stride = () => (section.offsetHeight - frame.offsetHeight) / (rooms.length + 0.45);
+    const stride = () => (section.offsetHeight - frame.offsetHeight) / rooms.length;
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     const pan = (value: number) => {
       look.current = value;
@@ -236,8 +232,7 @@ export function ApartmentTour() {
       follow(speed);
     };
 
-    // Keep the native scrollbar in step with camera moves. A
-    // trackpad, touch scroll or scrollbar drag can take over at any point.
+    // Only room buttons drive the scrollbar. Normal scrolling drives the camera.
     const writePosition = () => {
       const top =
         window.scrollY +
@@ -262,9 +257,8 @@ export function ApartmentTour() {
         }
       } else {
         const delta = target - position;
-        const step = Math.min(Math.abs(delta) * (1 - Math.exp(-dt / 150)), dt / 930);
-        position += Math.sign(delta) * step;
-        if (Math.abs(position - target) < 0.0005) position = target;
+        position += delta * (1 - Math.exp(-dt / 85));
+        if (Math.abs(position - target) < 0.002) position = target;
       }
       if (look.current) {
         const offset = look.current * Math.exp(-dt / 95);
@@ -310,14 +304,8 @@ export function ApartmentTour() {
       );
     };
 
-    const adjacentStop = (direction: number) => {
-      const next = Math.round(target) + direction;
-      return next >= 0 && next <= rooms.length ? next : null;
-    };
-
     const sync = () => {
       const bounds = section.getBoundingClientRect();
-      section.toggleAttribute("data-pinned", bounds.bottom > frame.offsetHeight - 1);
       if (window.scrollY === writtenY) return;
       writtenY = -1;
       clearFilmWait();
@@ -370,43 +358,6 @@ export function ApartmentTour() {
       moveTo(stop);
     };
 
-    const wheel = (event: WheelEvent) => {
-      if (reduced.matches || event.ctrlKey || !event.deltaY || !event.cancelable || !isPinned())
-        return;
-      const now = performance.now();
-      const freshGesture = now - lastWheelAt > 200;
-      lastWheelAt = now;
-      const next = adjacentStop(Math.sign(event.deltaY));
-      if (freshGesture) passWheel = !jump && pendingStop === null && next === null;
-      if (passWheel) return;
-      event.preventDefault();
-      if (!jump && pendingStop === null && freshGesture && next !== null) visit(next);
-    };
-
-    const startSwipe = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      swipe =
-        !reduced.matches && event.touches.length === 1 && touch && isPinned()
-          ? { x: touch.clientX, y: touch.clientY, handled: false }
-          : null;
-    };
-
-    const moveSwipe = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      if (!swipe || !touch || event.touches.length !== 1 || !event.cancelable) return;
-      const distance = swipe.y - touch.clientY;
-      if (Math.abs(distance) <= Math.abs(swipe.x - touch.clientX)) return;
-      const next = adjacentStop(Math.sign(distance));
-      if (!jump && pendingStop === null && !swipe.handled && next === null) return;
-      event.preventDefault();
-      if (swipe.handled || Math.abs(distance) < 30) return;
-      swipe.handled = true;
-      if (!jump && pendingStop === null && next !== null) visit(next);
-    };
-
-    const resetSwipe = () => {
-      swipe = null;
-    };
     motion.current = { visit, pan };
 
     const resize = () => {
@@ -424,12 +375,9 @@ export function ApartmentTour() {
       else resize();
     };
     const changeMotion = () => {
-      const current = Math.round(position);
-      const pinned = section.hasAttribute("data-pinned");
       clearFilmWait();
       jump = null;
       configure();
-      if (pinned && current) visit(current);
     };
 
     const recoverFilm = () => {
@@ -452,11 +400,6 @@ export function ApartmentTour() {
     film.addEventListener("loadeddata", configure);
     film.addEventListener("error", recoverFilm);
     film.addEventListener("seeked", seek);
-    section.addEventListener("wheel", wheel, { passive: false });
-    section.addEventListener("touchstart", startSwipe, { passive: true });
-    section.addEventListener("touchmove", moveSwipe, { passive: false });
-    section.addEventListener("touchend", resetSwipe);
-    section.addEventListener("touchcancel", resetSwipe);
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", resize);
     reduced.addEventListener("change", changeMotion);
@@ -471,11 +414,6 @@ export function ApartmentTour() {
       film.removeEventListener("loadeddata", configure);
       film.removeEventListener("error", recoverFilm);
       film.removeEventListener("seeked", seek);
-      section.removeEventListener("wheel", wheel);
-      section.removeEventListener("touchstart", startSwipe);
-      section.removeEventListener("touchmove", moveSwipe);
-      section.removeEventListener("touchend", resetSwipe);
-      section.removeEventListener("touchcancel", resetSwipe);
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", resize);
       reduced.removeEventListener("change", changeMotion);
@@ -493,7 +431,6 @@ export function ApartmentTour() {
       ref={track}
       className={styles["track"]}
       aria-label="Apartment tour"
-      data-lenis-prevent-wheel
       onKeyDown={(event) => {
         if (event.key === "ArrowRight") visit(Math.min(index + 1, rooms.length));
         else if (event.key === "ArrowLeft") visit(Math.max(0, index - 1));
