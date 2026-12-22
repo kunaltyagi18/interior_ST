@@ -1527,7 +1527,6 @@ export function Resort() {
         <ApartmentTour />
         <AboutIntro />
         <WhyChooseUs />
-        <GalleryPreview />
         <div className="resort-compact-specifications bg-secondary">
           <Specifications
             compact={false}
@@ -1535,6 +1534,7 @@ export function Resort() {
           />
         </div>
         <DesignStory />
+        <GalleryPreview />
         <BrandShowcase />
         <VisitBanner />
       </ResortMain>

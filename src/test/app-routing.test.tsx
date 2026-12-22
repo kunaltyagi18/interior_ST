@@ -16,9 +16,9 @@ describe("App routing", () => {
     expect(sections.map((section) => section.id)).toEqual([
       "about",
       "why-choose-us",
-      "gallery",
       "building-specifications",
       "design-story",
+      "gallery",
       "brands",
       "courtyard-pool",
     ]);
