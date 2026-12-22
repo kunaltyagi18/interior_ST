@@ -38,7 +38,7 @@ import {
 import { Footer, Header, ResortMain } from "@/components/resort-contact";
 import { brand, demoAsset, demoImage, demoImageSet } from "@/lib/resort-site";
 
-import { ApartmentTour } from "@/components/apartment-tour";
+import { ApartmentTour, TourHighlights } from "@/components/apartment-tour";
 import { BrandShowcase } from "@/components/brand-showcase";
 import { DesignStory } from "@/components/design-story";
 import { ResidenceWordmark } from "@/components/residence-wordmark";
@@ -1525,6 +1525,7 @@ export function Resort() {
       <Header wide />
       <ResortMain>
         <ApartmentTour />
+        <TourHighlights />
         <AboutIntro />
         <WhyChooseUs />
         <div className="resort-compact-specifications bg-secondary">

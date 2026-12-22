@@ -85,12 +85,12 @@ const tourHighlights = [
   [Trees, "Shared courtyard", "Garden paths and seating"],
 ] as const;
 
-function TourHighlights() {
+export function TourHighlights() {
   const [paused, setPaused] = useState(false);
   const PlaybackIcon = paused ? Play : Pause;
 
   return (
-    <div className={styles["highlights"]} onKeyDown={(event) => event.stopPropagation()}>
+    <div className={styles["highlights"]}>
       <div
         id="tour-highlights"
         role="region"
@@ -567,7 +567,10 @@ export function ApartmentTour() {
               )}
             </div>
           </div>
-          <a className={styles["skip"]} href="#about">
+          <a
+            className={styles["skip"]}
+            href={index === rooms.length ? "#tour-highlights" : "#about"}
+          >
             <ArrowDown size={16} /> {index === rooms.length ? "Continue" : "Skip tour"}
           </a>
           <div className={styles["roomControls"]}>
@@ -615,7 +618,6 @@ export function ApartmentTour() {
             </nav>
           </div>
         </div>
-        <TourHighlights />
       </div>
     </section>
   );

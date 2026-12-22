@@ -24,7 +24,10 @@ describe("App routing", () => {
     ]);
     expect(document.querySelector("#why-choose-heading")?.textContent).toBe("Why Choose Us");
     const highlights = document.querySelector("#tour-highlights");
-    expect(highlights?.closest('section[aria-label="Apartment tour"]')).not.toBeNull();
+    const tour = document.querySelector('section[aria-label="Apartment tour"]');
+    expect(tour).not.toBeNull();
+    expect(highlights?.parentElement?.previousElementSibling).toBe(tour);
+    expect(highlights?.parentElement?.nextElementSibling?.id).toBe("about");
     expect(highlights?.querySelectorAll('ul:not([aria-hidden="true"]) li')).toHaveLength(6);
     expect(document.querySelectorAll("#building-specifications dt")).toHaveLength(6);
     expect(document.querySelectorAll("#gallery button")).toHaveLength(8);

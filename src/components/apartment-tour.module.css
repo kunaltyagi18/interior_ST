@@ -1,8 +1,12 @@
-.track {
+.track,
+.highlightViewport {
   --header: calc(4.25rem + 1px);
+}
+
+.track {
   --edge: clamp(1rem, 2vw, 2.5rem);
   --nav-width: clamp(3.25rem, 4vw, 3.65rem);
-  --height: calc(100svh - var(--header));
+  --height: calc(100dvh - var(--header));
   --wine: #782620;
   --brass: #eabe7d;
   position: relative;
@@ -13,8 +17,6 @@
   position: sticky;
   top: var(--header);
   height: var(--height);
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
   color: #211611;
 }
 
@@ -51,6 +53,7 @@
 }
 .highlightViewport {
   overflow: clip;
+  scroll-margin-top: var(--header);
 }
 .highlightViewport:focus-visible,
 .highlightToggle:focus-visible {
@@ -508,7 +511,8 @@
   }
 }
 @media (max-width: 639px) {
-  .track {
+  .track,
+  .highlightViewport {
     --header: calc(4rem + 1px);
   }
 }
