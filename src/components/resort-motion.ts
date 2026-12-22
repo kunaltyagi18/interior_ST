@@ -26,16 +26,9 @@ const copySelector = [
 function observeReveals(content: HTMLElement) {
   if (!("IntersectionObserver" in window)) return;
 
-  const home = content.closest(".resort-home") !== null;
   const labelSelector = "section :is([data-reveal-label], .eyebrow)";
   const paragraphSelector = "section :is(h2, #gallery h3) + p";
   const actionsSelector = "[data-reveal-actions]";
-  const scrollText =
-    home &&
-    CSS.supports("animation-timeline: view()") &&
-    CSS.supports("animation-range: cover 0% cover 50%");
-  if (scrollText) content.dataset["scrollText"] = "";
-
   const pending = new Set<HTMLElement>();
   const playing = new Set<HTMLElement>();
 
@@ -61,7 +54,7 @@ function observeReveals(content: HTMLElement) {
         element.dataset["resortReveal"] = "entering";
       }
     },
-    { rootMargin: "-72px 0px -6% 0px" },
+    { rootMargin: "-72px 0px 0px 0px" },
   );
 
   // Measure before adding reveal styles so setup does not interleave layout reads and writes.
@@ -95,22 +88,15 @@ function observeReveals(content: HTMLElement) {
     if (element.matches(labelSelector)) kind = "label";
     if (element.matches(paragraphSelector)) kind = "paragraph";
     if (element.matches(actionsSelector)) kind = "actions";
-    // Scroll timelines own the primary copy. Leave the timed reveal on
-    // photos, cards and browsers that lack support for scroll timelines.
-    if (scrollText && (element.matches(itemSelector) || (kind !== "image" && kind !== "copy"))) {
-      continue;
-    }
-    let delay =
-      ({ label: 0.08, paragraph: 0.2, actions: 0.25, copy: 0.1 } as Record<string, number>)[kind] ??
-      0;
+    let delay = kind === "paragraph" ? 65 : 0;
     const parent = element.parentElement;
     if (kind === "copy" && parent) {
       const previous = rows.get(parent);
       const index = previous && Math.abs(previous.top - bounds.top) < 12 ? previous.index + 1 : 0;
       rows.set(parent, { top: bounds.top, index });
-      delay += Math.min(index, 3) * 0.1;
+      delay += Math.min(index, 3) * 35;
     }
-    element.style.setProperty("--resort-reveal-delay", delay + "s");
+    element.style.setProperty("--resort-reveal-delay", delay + "ms");
     element.dataset["resortRevealKind"] = kind;
     element.dataset["resortReveal"] = "pending";
     pending.add(element);
@@ -133,7 +119,6 @@ function observeReveals(content: HTMLElement) {
   content.addEventListener("focusin", revealFocusedContent);
   return () => {
     observer.disconnect();
-    delete content.dataset["scrollText"];
     content.removeEventListener("animationend", finishAnimation);
     content.removeEventListener("focusin", revealFocusedContent);
     for (const element of [...pending, ...playing]) finish(element);

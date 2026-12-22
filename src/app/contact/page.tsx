@@ -26,7 +26,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
         className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-12 md:px-6 md:pb-16"
       >
         <div className="grid overflow-hidden rounded-2xl border border-border bg-secondary md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)]">
-          <div className="self-center p-6 md:p-8 lg:p-10">
+          <div className="resort-location-panel relative flex flex-col items-start justify-center p-6 pb-10 md:p-8 md:pb-11 lg:p-10 lg:pb-12">
             <span className="mb-4 inline-grid size-11 place-items-center rounded-lg bg-deep text-accent">
               <MapPin size={21} aria-hidden="true" />
             </span>
@@ -44,6 +44,12 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
               className="resort-action mt-5 bg-deep text-primary-foreground"
             >
               Open in Google Maps <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              className="absolute right-3 bottom-2 text-[11px] text-muted-foreground underline-offset-2 hover:underline"
+            >
+              © OpenStreetMap contributors
             </a>
           </div>
           <iframe

@@ -483,15 +483,11 @@ export function AboutIntro() {
               </span>
             </li>
           </ul>
-          <div className="resort-about-actions">
-            <Link href="/contact#enquiry" data-reveal-item className="resort-about-enquire">
+          <div className="resort-about-actions" data-reveal-actions>
+            <Link href="/contact#enquiry" className="resort-about-enquire">
               Enquire for Details <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link
-              href="/about#explore-residence"
-              data-reveal-item
-              className="resort-about-approvals"
-            >
+            <Link href="/about#explore-residence" className="resort-about-approvals">
               Explore the Residence
             </Link>
           </div>
