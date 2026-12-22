@@ -14,8 +14,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     "--apartment-sketch": `url("${demoImage("apartment-sketch", 1440)}")`,
     "--construction-sketch": `url("${demoImage("mivan-construction-sketch", 1440)}")`,
     "--pricing-sketch": `url("${demoImage("pricing-floorplan-sketch", 1440)}")`,
-    "--tour-background": `url("${demoImage("living-furnished", 1440)}")`,
-    "--tour-background-compact": `url("${demoImage("living-furnished", 768)}")`,
+    "--tour-background": `url("${demoImage("living-furnished", 1120)}")`,
+    "--tour-background-compact": `url("${demoImage("living-furnished", 480)}")`,
   } as CSSProperties;
 
   return (

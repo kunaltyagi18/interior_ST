@@ -163,6 +163,7 @@ export function ApartmentTour() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const compact = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const portrait = window.matchMedia("(orientation: portrait)");
     let ready = false;
     let allowPlayback = true;
     let position = 0;
@@ -283,9 +284,14 @@ export function ApartmentTour() {
       }
     };
 
+    const selectFilm = () => {
+      if (!compact.matches) return "haven-walk.mp4";
+      return portrait.matches ? "haven-walk-portrait.mp4" : "haven-walk-mobile.mp4";
+    };
+
     const loadFilm = () => {
       if (!reduced.matches && !film.hasAttribute("src")) {
-        filmFile = compact.matches ? "haven-walk-mobile.mp4" : "haven-walk.mp4";
+        filmFile = selectFilm();
         film.src = demoAsset(filmFile);
       }
     };
@@ -433,6 +439,16 @@ export function ApartmentTour() {
       }
     };
 
+    const changeFraming = () => {
+      const next = selectFilm();
+      if (reduced.matches || !filmFile || filmFile === next) return;
+      ready = false;
+      allowPlayback = true;
+      setAnimated(false);
+      filmFile = next;
+      film.src = demoAsset(next);
+    };
+
     film.addEventListener("loadeddata", configure);
     film.addEventListener("error", recoverFilm);
     film.addEventListener("seeked", seek);
@@ -444,6 +460,8 @@ export function ApartmentTour() {
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", resize);
     reduced.addEventListener("change", changeMotion);
+    compact.addEventListener("change", changeFraming);
+    portrait.addEventListener("change", changeFraming);
     changeMotion();
     return () => {
       motion.current = null;
@@ -461,6 +479,8 @@ export function ApartmentTour() {
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", resize);
       reduced.removeEventListener("change", changeMotion);
+      compact.removeEventListener("change", changeFraming);
+      portrait.removeEventListener("change", changeFraming);
     };
   }, []);
 
