@@ -6,7 +6,7 @@ and Tailwind CSS 4. Routes live in `src/app`, the Tailwind theme is in
 
 ## Run locally
 
-Use Node.js 20.19 or later in the 20.x line, or Node.js 22.12 or later.
+Use Node.js 24, the same major version as the Vercel build.
 
 ```sh
 npm ci

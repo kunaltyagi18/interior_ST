@@ -1,7 +1,7 @@
 .track {
   --header: calc(4.25rem + 1px);
   --edge: clamp(1rem, 2vw, 2.5rem);
-  --nav-width: clamp(5.125rem, 6.4vw, 6.25rem);
+  --nav-width: clamp(3.25rem, 4vw, 3.65rem);
   --height: calc(100svh - var(--header));
   --wine: #782620;
   --brass: #eabe7d;
@@ -328,7 +328,6 @@
   opacity: 1;
 }
 .back,
-.map,
 .caption,
 .skip {
   position: absolute;
@@ -336,12 +335,12 @@
 }
 .back,
 .map {
-  top: clamp(1.5rem, 4vw, 3.5rem);
   border-radius: 0.5rem;
   background: #fffaf2f5;
   box-shadow: 0 5px 20px #1c100622;
 }
 .back {
+  top: clamp(1.5rem, 4vw, 3.5rem);
   left: 5%;
   display: flex;
   align-items: center;
@@ -352,12 +351,18 @@
   font-weight: 600;
 }
 .map {
-  right: var(--edge);
-  top: var(--edge);
-  width: clamp(7rem, 10vw, 11rem);
+  position: relative;
+  display: block;
+  flex: none;
+  width: clamp(6rem, 9.5vw, 10.5rem);
+  aspect-ratio: 1402 / 1122;
   overflow: hidden;
 }
 .map img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   mix-blend-mode: multiply;
 }
 .map .dot {
@@ -398,16 +403,29 @@
     0 1px 4px #281b0b,
     0 1px 12px #170900;
 }
-.roomNav {
+.roomControls {
   position: relative;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-self: end;
+  gap: clamp(1.25rem, 3svh, 2rem);
+}
+.stage[data-inside="true"] .roomControls {
+  position: absolute;
+  top: var(--edge);
+  right: var(--edge);
+}
+.roomNav {
   display: grid;
+  flex: none;
   gap: 0.2rem;
   width: var(--nav-width);
-  padding: 0.42rem;
+  padding: 0.2rem;
   color: var(--primary-foreground);
   border: 1px solid #fff2d930;
-  border-radius: 1.6rem;
+  border-radius: 1.25rem;
   background: linear-gradient(150deg, #201c19ee, #080808f5 55%);
   box-shadow:
     0 12px 34px #331d1030,
@@ -415,18 +433,42 @@
   backdrop-filter: blur(16px);
 }
 .roomNav button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.37rem;
-  height: clamp(3.35rem, 7.45svh, 4.85rem);
-  border-radius: 1.15rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(2.75rem, 5.9svh, 3.5rem);
+  border-radius: 0.95rem;
   font-weight: 550;
   font-size: clamp(0.69rem, 0.83vw, 0.82rem);
   transition:
     color 0.18s,
     background-color 0.18s;
+}
+.roomLabel {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: calc(100% + 0.85rem);
+  translate: 0 -50%;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.45rem;
+  background: #1c1713;
+  color: var(--primary-foreground);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.roomNav button:focus-visible .roomLabel {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .roomNav button:hover .roomLabel {
+    opacity: 1;
+  }
 }
 .roomNav button svg {
   transition: transform 0.2s;
@@ -446,25 +488,14 @@
   outline-offset: -2px;
   outline-color: #f5d298;
 }
-:global(body):has(.track[data-pinned]) :global(.resort-whatsapp-label) {
-  display: none;
-}
-:global(body):has(.track[data-pinned]) :global(.resort-whatsapp) {
-  bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px));
-}
-:global(body):has(.track[data-pinned]) :global(.resort-whatsapp-toggle) {
-  width: 2.8rem;
-  height: 2.8rem;
-}
 @media (max-height: 720px) and (min-aspect-ratio: 11/10) {
   .map {
-    right: calc(var(--nav-width) + var(--edge) + 0.75rem);
     width: 6.5rem;
   }
 }
 @media (max-width: 980px) {
   .track {
-    --nav-width: 4.8rem;
+    --nav-width: 3.25rem;
     --edge: 0.75rem;
   }
   .enter {
@@ -479,6 +510,11 @@
 @media (max-width: 639px) {
   .track {
     --header: calc(4rem + 1px);
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .track {
+    min-height: calc(var(--height) + clamp(1250px, 210svh, 2000px));
   }
 }
 @media (max-aspect-ratio: 11/10) {
@@ -522,7 +558,6 @@
   }
   .map {
     width: 6rem;
-    top: 1.5rem;
   }
   .skip {
     bottom: 0.6rem;
@@ -542,16 +577,10 @@
   .tooltip strong {
     font: 600 0.72rem var(--font-sans);
   }
-  .roomNav {
-    transition: translate 0.45s ease;
-  }
-  .stage[data-inside="true"] .roomNav {
-    translate: 0 -11svh;
-  }
 }
 @media (max-width: 639px), (max-height: 560px) {
   .track {
-    --nav-width: 3.85rem;
+    --nav-width: 3.25rem;
     --edge: 0.6rem;
   }
   .dot {
@@ -561,19 +590,17 @@
       0 1px 6px #16050087;
   }
   .roomNav {
-    padding: 0.25rem;
+    padding: 0.2rem;
     border-radius: 1.25rem;
     gap: 0.1rem;
   }
   .roomNav button {
-    height: clamp(2.75rem, 6.65svh, 3.5rem);
-    font-size: 0.58rem;
-    gap: 0.2rem;
+    height: clamp(2.75rem, 6.2svh, 3.35rem);
     border-radius: 1rem;
   }
   .roomNav button svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.4rem;
+    height: 1.4rem;
   }
 }
 @media (max-height: 680px) and (max-aspect-ratio: 11/10) {
@@ -594,8 +621,8 @@
   .model {
     width: min(116%, calc(89svh - 16.5rem));
   }
-  :global(body):has(.track[data-pinned]) :global(.resort-whatsapp) {
-    right: 5.25rem;
+  .stage[data-inside="true"] .map {
+    width: 5rem;
   }
 }
 @media (min-aspect-ratio: 11/10) and (max-height: 560px) {
@@ -625,8 +652,7 @@
   .tooltip {
     display: none;
   }
-  .back,
-  .map {
+  .back {
     top: 1rem;
   }
   .map {
@@ -637,20 +663,17 @@
   }
   .roomNav {
     max-height: calc(var(--height) - 4.5rem);
-    overflow-y: auto;
   }
   .roomNav button {
-    height: clamp(2.375rem, 10svh, 2.85rem);
+    height: clamp(1.55rem, 8.5svh, 2.6rem);
   }
-  .roomNav button span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .stage[data-inside="true"] .roomControls {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
   }
-  :global(body):has(.track[data-pinned]) :global(.resort-whatsapp) {
-    right: 5.25rem;
+  .stage[data-inside="true"] .roomNav {
+    margin-top: 0.35rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

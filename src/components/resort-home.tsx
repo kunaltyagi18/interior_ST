@@ -1461,7 +1461,8 @@ export function Resort() {
   useEffect(() => {
     const finish = () => setOpening(false);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches || window.scrollY > 0 || (location.hash && location.hash !== "#top")) {
+    const beyondOpening = () => window.scrollY > 16;
+    if (motion.matches || beyondOpening() || (location.hash && location.hash !== "#top")) {
       finish();
       return;
     }
@@ -1469,11 +1470,18 @@ export function Resort() {
     // Let an input or a restored scroll position dismiss the opening immediately.
     const listeners = new AbortController();
     const options = { once: true, signal: listeners.signal };
-    for (const event of ["scroll", "pointerdown", "keydown"] as const) {
+    for (const event of ["pointerdown", "keydown"] as const) {
       window.addEventListener(event, finish, options);
     }
+    const finishAfterScroll = () => {
+      if (beyondOpening()) finish();
+    };
+    window.addEventListener("scroll", finishAfterScroll, {
+      passive: true,
+      signal: listeners.signal,
+    });
     motion.addEventListener("change", finish, options);
-    const timeout = window.setTimeout(finish, 4050);
+    const timeout = window.setTimeout(finish, 4300);
     return () => {
       listeners.abort();
       window.clearTimeout(timeout);
@@ -1488,11 +1496,12 @@ export function Resort() {
             <div
               className="resort-opening-panel"
               key={index}
-              style={{ animationDelay: `${1000 - index * 68}ms` }}
+              style={{ animationDelay: `calc(var(--opening-hold) - ${index * 48}ms)` }}
             />
           ))}
           <div className="resort-opening-brand">
             <ResidenceWordmark />
+            <span className="resort-opening-progress" />
           </div>
         </div>
       )}

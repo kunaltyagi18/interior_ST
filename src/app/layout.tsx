@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { EnquiryChat } from "@/components/resort-contact";
-import { brand, brandIcon } from "@/lib/resort-site";
+import { brand } from "@/lib/resort-site";
 import "../styles.css";
 
 export const metadata: Metadata = {
   title: { default: brand, template: "%s | " + brand },
-  icons: { icon: { url: brandIcon, type: "image/png" } },
+  icons: { icon: { url: "/demo/imagery/st-residence-tab.png", type: "image/png", sizes: "96x96" } },
   openGraph: { type: "website" },
 };
 
@@ -21,10 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400..750&display=swap"
         />
       </head>
-      <body>
-        {children}
-        <EnquiryChat />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

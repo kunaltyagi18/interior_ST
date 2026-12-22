@@ -162,15 +162,19 @@ export function ApartmentTour() {
     if (!section || !frame || !film) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const compact = window.matchMedia("(max-width: 767px), (pointer: coarse)");
     let ready = false;
     let allowPlayback = true;
     let position = 0;
     let target = 0;
-    let velocity = 0;
-    let coastAt = 0;
     let writtenY = -1;
     let raf = 0;
     let lastTime = 0;
+    let lastWheelAt = -Infinity;
+    let passWheel = false;
+    let swipe: { x: number; y: number; handled: boolean } | null = null;
+    let pendingStop: number | null = null;
+    let filmWait: ReturnType<typeof setTimeout> | undefined;
     let jump: { from: number; start: number; duration: number } | null = null;
 
     // Leave a little room to see the balcony before the page moves on.
@@ -230,7 +234,7 @@ export function ApartmentTour() {
       follow(speed);
     };
 
-    // Keep the native scrollbar in step with inertia and button trips. A
+    // Keep the native scrollbar in step with camera moves. A
     // trackpad, touch scroll or scrollbar drag can take over at any point.
     const writePosition = () => {
       const top =
@@ -246,29 +250,13 @@ export function ApartmentTour() {
       const dt = Math.max(0, Math.min(60, now - lastTime));
       lastTime = now;
       const previous = position;
-      const driving = !!jump || velocity !== 0;
+      const driving = !!jump;
       if (jump) {
         const t = clamp((now - jump.start) / jump.duration);
         position = jump.from + (target - jump.from) * t * t * (3 - 2 * t);
         if (t >= 1) {
           position = target;
           jump = null;
-        }
-      } else if (velocity) {
-        if (now > coastAt) velocity *= Math.exp(-dt / 205);
-        position = Math.max(0, Math.min(rooms.length, position + (velocity * dt) / 1000));
-        target = position;
-        if (
-          (position === 0 && velocity < 0) ||
-          (position === rooms.length && velocity > 0) ||
-          (now > coastAt && Math.abs(velocity) < 0.015)
-        ) {
-          const landing = Math.round(position);
-          if (position > 0 && position < 0.22) target = velocity > 0 ? 0.23 : 0;
-          else if (Math.abs(position - landing) < 0.085 && (landing - position) * velocity > 0)
-            target = landing;
-          velocity = 0;
-          if (target !== position) jump = { from: position, start: now, duration: 420 };
         }
       } else {
         const delta = target - position;
@@ -281,7 +269,7 @@ export function ApartmentTour() {
         pan(Math.abs(offset) < 0.001 ? 0 : offset);
       }
       if (driving) writePosition();
-      const moving = position !== target || jump || velocity;
+      const moving = position !== target || jump;
       const secondsPerRoom = (film.duration - 1 / fps) / rooms.length;
       update(moving && dt ? ((position - previous) * secondsPerRoom * 1000) / dt : 0);
       if (moving) raf = requestAnimationFrame(tick);
@@ -296,49 +284,41 @@ export function ApartmentTour() {
 
     const loadFilm = () => {
       if (!reduced.matches && !film.hasAttribute("src")) {
-        film.src = "/demo/imagery/haven-walk.mp4?v=1440p-optimized";
+        film.src = compact.matches
+          ? "/demo/imagery/haven-walk-mobile.mp4"
+          : "/demo/imagery/haven-walk.mp4?v=1440p-optimized";
       }
     };
 
-    const wheel = (event: WheelEvent) => {
-      if (event.ctrlKey || !event.deltaY || !event.cancelable) return;
+    const clearFilmWait = () => {
+      clearTimeout(filmWait);
+      filmWait = undefined;
+      pendingStop = null;
+    };
+
+    const isPinned = () => {
       const bounds = section.getBoundingClientRect();
-      if (
-        bounds.bottom < frame.offsetHeight - 1 ||
-        bounds.top > frame.getBoundingClientRect().top + 1
-      )
-        return;
-      if (event.deltaY > 0) loadFilm();
-      if (!ready) return;
-      if (
-        (event.deltaY < 0 && position === 0) ||
-        (event.deltaY > 0 && position >= rooms.length - 0.002)
-      )
-        return;
-      event.preventDefault();
-      const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientHeight : 1;
-      const impulse = event.deltaY * units * 0.0016;
-      // Like the bakery walk, wheel input adds velocity, then coasts.
-      if (velocity * impulse < 0) velocity *= 0.15;
-      velocity = Math.max(-0.54, Math.min(0.54, velocity + impulse));
-      const entering = position === 0 && velocity > 0;
-      if (entering) velocity = Math.max(0.46, velocity);
-      coastAt = performance.now() + (entering ? 310 : 120);
-      jump = null;
-      target = position;
-      schedule();
+      return (
+        bounds.bottom >= frame.offsetHeight - 1 &&
+        bounds.top <= frame.getBoundingClientRect().top + 1
+      );
+    };
+
+    const adjacentStop = (direction: number) => {
+      const next = Math.round(target) + direction;
+      return next >= 0 && next <= rooms.length ? next : null;
     };
 
     const sync = () => {
       const bounds = section.getBoundingClientRect();
       section.toggleAttribute("data-pinned", bounds.bottom > frame.offsetHeight - 1);
-      if (ready && window.scrollY === writtenY) return;
+      if (window.scrollY === writtenY) return;
       writtenY = -1;
+      clearFilmWait();
       const distance = frame.getBoundingClientRect().top - bounds.top;
       const offset = Math.min(rooms.length, Math.max(0, distance / stride()));
       if (offset > 0 && offset < rooms.length) loadFilm();
       const next = offset < 0.002 ? 0 : offset > rooms.length - 0.002 ? rooms.length : offset;
-      velocity = 0;
       jump = null;
       target = next;
       if (!ready || bounds.bottom <= 0) {
@@ -349,13 +329,13 @@ export function ApartmentTour() {
       }
     };
 
-    const visit = (stop: number) => {
+    const moveTo = (stop: number) => {
+      clearFilmWait();
       if (stop > 0) loadFilm();
-      if (stop === position && stop === target && !velocity && section.hasAttribute("data-pinned"))
-        return;
-      velocity = 0;
+      if (stop === position && stop === target && isPinned()) return;
       target = stop;
-      if (!ready) {
+      if (reduced.matches) {
+        jump = null;
         position = stop;
         pan(0);
         writePosition();
@@ -365,9 +345,61 @@ export function ApartmentTour() {
       jump = {
         from: position,
         start: performance.now(),
-        duration: Math.min(7600, 1220 + Math.abs(position - stop) * 1920),
+        duration: compact.matches
+          ? Math.min(3400, 610 + Math.abs(position - stop) * 900)
+          : Math.min(4500, 740 + Math.abs(position - stop) * 1000),
       };
       schedule();
+    };
+
+    const visit = (stop: number) => {
+      if (stop > 0 && !ready && !film.error && !reduced.matches && position === 0) {
+        loadFilm();
+        pendingStop = stop;
+        filmWait ??= setTimeout(() => {
+          if (pendingStop !== null) moveTo(pendingStop);
+        }, 850);
+        return;
+      }
+      moveTo(stop);
+    };
+
+    const wheel = (event: WheelEvent) => {
+      if (reduced.matches || event.ctrlKey || !event.deltaY || !event.cancelable || !isPinned())
+        return;
+      const now = performance.now();
+      const freshGesture = now - lastWheelAt > 200;
+      lastWheelAt = now;
+      const next = adjacentStop(Math.sign(event.deltaY));
+      if (freshGesture) passWheel = !jump && pendingStop === null && next === null;
+      if (passWheel) return;
+      event.preventDefault();
+      if (!jump && pendingStop === null && freshGesture && next !== null) visit(next);
+    };
+
+    const startSwipe = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      swipe =
+        !reduced.matches && event.touches.length === 1 && touch && isPinned()
+          ? { x: touch.clientX, y: touch.clientY, handled: false }
+          : null;
+    };
+
+    const moveSwipe = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!swipe || !touch || event.touches.length !== 1 || !event.cancelable) return;
+      const distance = swipe.y - touch.clientY;
+      if (Math.abs(distance) <= Math.abs(swipe.x - touch.clientX)) return;
+      const next = adjacentStop(Math.sign(distance));
+      if (!jump && pendingStop === null && !swipe.handled && next === null) return;
+      event.preventDefault();
+      if (swipe.handled || Math.abs(distance) < 30) return;
+      swipe.handled = true;
+      if (!jump && pendingStop === null && next !== null) visit(next);
+    };
+
+    const resetSwipe = () => {
+      swipe = null;
     };
     motion.current = { visit, pan };
 
@@ -380,16 +412,16 @@ export function ApartmentTour() {
       ready =
         !reduced.matches && !film.error && film.readyState >= 2 && Number.isFinite(film.duration);
       setAnimated(ready);
-      if (!ready) {
-        film.pause();
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-      resize();
+      if (!ready) film.pause();
+      if (pendingStop !== null && (ready || film.error)) moveTo(pendingStop);
+      else if (jump) update();
+      else resize();
     };
     const changeMotion = () => {
       const current = Math.round(position);
       const pinned = section.hasAttribute("data-pinned");
+      clearFilmWait();
+      jump = null;
       configure();
       if (pinned && current) visit(current);
     };
@@ -398,18 +430,27 @@ export function ApartmentTour() {
     film.addEventListener("error", configure);
     film.addEventListener("seeked", seek);
     section.addEventListener("wheel", wheel, { passive: false });
+    section.addEventListener("touchstart", startSwipe, { passive: true });
+    section.addEventListener("touchmove", moveSwipe, { passive: false });
+    section.addEventListener("touchend", resetSwipe);
+    section.addEventListener("touchcancel", resetSwipe);
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", resize);
     reduced.addEventListener("change", changeMotion);
     changeMotion();
     return () => {
       motion.current = null;
+      clearFilmWait();
       cancelAnimationFrame(raf);
       film.pause();
       film.removeEventListener("loadeddata", configure);
       film.removeEventListener("error", configure);
       film.removeEventListener("seeked", seek);
       section.removeEventListener("wheel", wheel);
+      section.removeEventListener("touchstart", startSwipe);
+      section.removeEventListener("touchmove", moveSwipe);
+      section.removeEventListener("touchend", resetSwipe);
+      section.removeEventListener("touchcancel", resetSwipe);
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", resize);
       reduced.removeEventListener("change", changeMotion);
@@ -532,19 +573,6 @@ export function ApartmentTour() {
             <button className={styles["back"]} onClick={() => visit(0)}>
               <ArrowLeft size={17} /> Overview
             </button>
-            {room && (
-              <button
-                className={styles["map"]}
-                onClick={() => visit(0)}
-                aria-label="Return to the 3D layout"
-              >
-                <img src={demoImage("haven-blueprint")} alt="" />
-                <span
-                  className={styles["dot"]}
-                  style={animated ? undefined : { left: room.x + "%", top: room.y + "%" }}
-                />
-              </button>
-            )}
             <div className={styles["caption"]} aria-live="polite" aria-atomic="true">
               {room && (
                 <div key={room.label}>
@@ -558,33 +586,50 @@ export function ApartmentTour() {
           <a className={styles["skip"]} href="#about">
             <ArrowDown size={16} /> {index === rooms.length ? "Continue" : "Skip tour"}
           </a>
-          <nav
-            className={styles["roomNav"]}
-            data-opening-part="navigation"
-            aria-label="Apartment rooms"
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-              event.preventDefault();
-              const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
-              const focused = buttons.findIndex((button) => button === event.target);
-              const next = focused + (event.key === "ArrowDown" ? 1 : -1);
-              if (!buttons[next]) return;
-              buttons[next].focus({ preventScroll: true });
-              visit(next);
-            }}
-          >
-            {stops.map(({ label, icon: Icon }, i) => (
+          <div className={styles["roomControls"]}>
+            {room && (
               <button
-                key={label}
-                title={label}
-                aria-current={index === i ? "step" : undefined}
-                onClick={() => visit(i)}
+                className={styles["map"]}
+                onClick={() => visit(0)}
+                aria-label="Return to the 3D layout"
               >
-                <Icon size={21} strokeWidth={1.65} aria-hidden="true" />
-                <span>{label}</span>
+                <img src={demoImage("haven-blueprint")} alt="" width={1402} height={1122} />
+                <span
+                  className={styles["dot"]}
+                  style={animated ? undefined : { left: room.x + "%", top: room.y + "%" }}
+                />
               </button>
-            ))}
-          </nav>
+            )}
+            <nav
+              className={styles["roomNav"]}
+              data-opening-part="navigation"
+              aria-label="Apartment rooms"
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                event.preventDefault();
+                const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+                const focused = buttons.findIndex((button) => button === event.target);
+                const next = focused + (event.key === "ArrowDown" ? 1 : -1);
+                if (!buttons[next]) return;
+                buttons[next].focus({ preventScroll: true });
+                visit(next);
+              }}
+            >
+              {stops.map(({ label, icon: Icon }, i) => (
+                <button
+                  key={label}
+                  aria-label={label}
+                  aria-current={index === i ? "step" : undefined}
+                  onClick={() => visit(i)}
+                >
+                  <Icon size={25} strokeWidth={1.65} aria-hidden="true" />
+                  <span className={styles["roomLabel"]} aria-hidden="true">
+                    {label}
+                  </span>
+                </button>
+              ))}
+            </nav>
+          </div>
         </div>
         <TourHighlights />
       </div>
