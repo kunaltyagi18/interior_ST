@@ -174,7 +174,13 @@ export function ApartmentTour() {
     let pendingStop: number | null = null;
     let filmFile: string | null = null;
     let filmWait: ReturnType<typeof setTimeout> | undefined;
-    let jump: { from: number; start: number; duration: number } | null = null;
+    let jump: {
+      from: number;
+      start: number;
+      duration: number;
+      top: number;
+      stride: number;
+    } | null = null;
 
     const stride = () => (section.offsetHeight - frame.offsetHeight) / rooms.length;
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -192,27 +198,37 @@ export function ApartmentTour() {
       return (Math.round((position * last) / rooms.length) + 0.5) / fps;
     };
     const seek = () => {
-      if (!ready || !film.paused || film.seeking) return;
+      if (!ready || film.seeking) return;
       const seconds = filmTime();
       if (Math.floor(film.currentTime * fps) !== Math.floor(seconds * fps))
         film.currentTime = seconds;
     };
     const follow = (speed: number) => {
+      if (film.seeking) return;
       const drift = filmTime() - film.currentTime;
-      if (allowPlayback && speed >= 0.32 && speed < 4 && Math.abs(drift) < 0.19) {
-        const rate = Math.max(0.25, Math.min(4, speed + drift * 5));
-        if (Math.abs(film.playbackRate - rate) > 0.055) film.playbackRate = rate;
-        if (film.paused) {
-          void film.play().catch((error: DOMException) => {
-            if (error.name === "AbortError") return;
-            allowPlayback = false;
-            seek();
-          });
-        }
-      } else {
+      const forward = allowPlayback && speed >= 0.25;
+      const catchUpAfter = film.paused ? 0.32 : 0.7;
+
+      if (!forward || drift > catchUpAfter || drift < -0.18) {
         if (!film.paused) film.pause();
-        seek();
+        // If playback gets ahead during forward motion, let the scroll catch up.
+        if (!forward || drift > catchUpAfter) seek();
+        return;
       }
+
+      const rate = Math.max(0.25, Math.min(4, speed + drift * 3));
+      if (Math.abs(film.playbackRate - rate) > 0.1) film.playbackRate = rate;
+      if (film.paused) {
+        void film.play().catch((error: DOMException) => {
+          if (error.name === "AbortError") return;
+          allowPlayback = false;
+          seek();
+        });
+      }
+    };
+
+    const finishSeek = () => {
+      if (!raf) follow(0);
     };
 
     const update = (speed = 0) => {
@@ -233,12 +249,13 @@ export function ApartmentTour() {
     };
 
     // Only room buttons drive the scrollbar. Normal scrolling drives the camera.
-    const writePosition = () => {
-      const top =
-        window.scrollY +
-        section.getBoundingClientRect().top -
-        parseFloat(getComputedStyle(frame).top);
-      window.scrollTo({ top: top + stride() * position, behavior: "instant" });
+    const scrollStart = () =>
+      window.scrollY +
+      section.getBoundingClientRect().top -
+      parseFloat(getComputedStyle(frame).top);
+
+    const writePosition = (top: number) => {
+      window.scrollTo({ top, behavior: "instant" });
       writtenY = window.scrollY;
     };
 
@@ -247,10 +264,10 @@ export function ApartmentTour() {
       const dt = Math.max(0, Math.min(60, now - lastTime));
       lastTime = now;
       const previous = position;
-      const driving = !!jump;
       if (jump) {
         const t = clamp((now - jump.start) / jump.duration);
         position = jump.from + (target - jump.from) * t * t * (3 - 2 * t);
+        writePosition(jump.top + jump.stride * position);
         if (t >= 1) {
           position = target;
           jump = null;
@@ -264,7 +281,6 @@ export function ApartmentTour() {
         const offset = look.current * Math.exp(-dt / 95);
         pan(Math.abs(offset) < 0.001 ? 0 : offset);
       }
-      if (driving) writePosition();
       const moving = position !== target || jump;
       const secondsPerRoom = (film.duration - 1 / fps) / rooms.length;
       update(moving && dt ? ((position - previous) * secondsPerRoom * 1000) / dt : 0);
@@ -305,8 +321,8 @@ export function ApartmentTour() {
     };
 
     const sync = () => {
-      const bounds = section.getBoundingClientRect();
       if (window.scrollY === writtenY) return;
+      const bounds = section.getBoundingClientRect();
       writtenY = -1;
       clearFilmWait();
       const distance = frame.getBoundingClientRect().top - bounds.top;
@@ -332,13 +348,15 @@ export function ApartmentTour() {
         jump = null;
         position = stop;
         pan(0);
-        writePosition();
+        writePosition(scrollStart() + stride() * position);
         update();
         return;
       }
       jump = {
         from: position,
         start: performance.now(),
+        top: scrollStart(),
+        stride: stride(),
         duration: compact.matches
           ? Math.min(3400, 610 + Math.abs(position - stop) * 900)
           : Math.min(4500, 740 + Math.abs(position - stop) * 1000),
@@ -399,7 +417,7 @@ export function ApartmentTour() {
 
     film.addEventListener("loadeddata", configure);
     film.addEventListener("error", recoverFilm);
-    film.addEventListener("seeked", seek);
+    film.addEventListener("seeked", finishSeek);
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", resize);
     reduced.addEventListener("change", changeMotion);
@@ -413,7 +431,7 @@ export function ApartmentTour() {
       film.pause();
       film.removeEventListener("loadeddata", configure);
       film.removeEventListener("error", recoverFilm);
-      film.removeEventListener("seeked", seek);
+      film.removeEventListener("seeked", finishSeek);
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", resize);
       reduced.removeEventListener("change", changeMotion);
