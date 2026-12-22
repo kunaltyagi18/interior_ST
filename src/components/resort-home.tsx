@@ -1207,7 +1207,7 @@ export function WhyChooseUs() {
       aria-labelledby="why-choose-heading"
       className="scroll-mt-[65px] bg-deep text-primary-foreground sm:scroll-mt-[69px]"
     >
-      <div className="mx-auto grid max-w-[82rem] gap-8 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12 lg:py-22">
+      <div className="mx-auto grid max-w-[82rem] gap-8 px-5 py-12 md:px-8 md:py-16 lg:min-h-[41rem] lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 xl:min-h-[43rem]">
         <div>
           <div>
             <p
@@ -1216,7 +1216,10 @@ export function WhyChooseUs() {
             >
               {brand}
             </p>
-            <h2 id="why-choose-heading" className="mt-2 text-3xl font-semibold md:text-4xl">
+            <h2
+              id="why-choose-heading"
+              className="mt-2 text-3xl font-semibold md:text-4xl xl:text-[2.75rem]"
+            >
               Why Choose Us
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-primary-foreground/80">
@@ -1237,7 +1240,10 @@ export function WhyChooseUs() {
 
           <div className="mt-7 grid gap-x-6 sm:grid-cols-2">
             {reasons.map(({ icon: Icon, title, copy }) => (
-              <article key={title} className="flex items-start gap-3 border-t border-white/15 py-4">
+              <article
+                key={title}
+                className="flex items-start gap-3 border-t border-white/15 py-3.5 sm:py-4 lg:py-5"
+              >
                 <Icon size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                 <div>
                   <h3 className="font-sans text-sm font-semibold">{title}</h3>
@@ -1254,7 +1260,7 @@ export function WhyChooseUs() {
               src={demoImage("amenity-garden")}
               alt="Landscaped walking paths and gardens between the residences"
               loading="lazy"
-              className="aspect-[4/3] w-full object-cover"
+              className="aspect-[16/11] w-full object-cover sm:aspect-video lg:aspect-[6/5]"
             />
             <figcaption className="bg-white/10 px-4 py-2 text-xs">
               Architectural visualisation
