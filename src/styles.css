@@ -797,8 +797,8 @@
     ) {
     --text-rise: 14px;
     --text-blur: 0px;
-    animation: resort-text-rise 420ms cubic-bezier(0.2, 1, 0.3, 1) var(--resort-reveal-delay, 0s)
-      both;
+    animation: resort-text-rise 560ms cubic-bezier(0.24, 0.74, 0.32, 1)
+      var(--resort-reveal-delay, 0s) both;
   }
 
   .resort-content
@@ -808,7 +808,7 @@
     ) {
     --text-travel: clamp(1.75rem, 6vw, 4rem);
     --text-blur: 2px;
-    animation: resort-text-from-side 550ms cubic-bezier(0.2, 1, 0.3, 1)
+    animation: resort-text-from-side 680ms cubic-bezier(0.24, 0.74, 0.32, 1)
       var(--resort-reveal-delay, 0s) both;
   }
 
@@ -818,12 +818,12 @@
 
   @media (min-width: 1280px) {
     .resort-home [data-resort-reveal="entering"]:has(> [data-reveal-line]) {
-      animation: resort-fade-in 600ms ease-out both;
+      animation: resort-fade-in 720ms ease-out both;
     }
 
     .resort-home [data-resort-reveal="entering"] > [data-reveal-line] {
       display: block;
-      animation: resort-text-from-side 525ms cubic-bezier(0.2, 1, 0.3, 1) both;
+      animation: resort-text-from-side 650ms cubic-bezier(0.24, 0.74, 0.32, 1) both;
     }
 
     .resort-home [data-resort-reveal="entering"] > [data-reveal-line]:nth-child(even) {
