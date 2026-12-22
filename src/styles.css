@@ -695,14 +695,20 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .resort-home[data-home-opening] {
-    --opening-hold: 1900ms;
+  [data-page-opening] {
+    --opening-hold: 500ms;
+    --heading-entrance: 1200ms;
     --entrance-ease: cubic-bezier(0.25, 0.7, 0.3, 1);
     --text-travel: clamp(4rem, 26vw, 24rem);
     --text-blur: 16px;
   }
 
-  .resort-home[data-home-opening]:not(:has(:target:not(#top))) .resort-opening {
+  .resort-home[data-page-opening] {
+    --opening-hold: 1900ms;
+    --heading-entrance: 1800ms;
+  }
+
+  [data-page-opening]:not(:has(:target:not(#top))) .resort-opening {
     position: fixed;
     z-index: 100;
     inset: 0;
@@ -746,22 +752,21 @@
     content: "";
   }
 
-  .resort-home[data-home-opening]
-    :is([data-opening-part="title"], [data-opening-part="title-accent"]) {
-    animation: resort-hero-heading-in 1800ms var(--entrance-ease) calc(var(--opening-hold) + 360ms)
-      both;
+  [data-page-opening] :is([data-opening-part="title"], [data-opening-part="title-accent"]) {
+    animation: resort-hero-heading-in var(--heading-entrance) var(--entrance-ease)
+      calc(var(--opening-hold) + 360ms) both;
   }
 
-  .resort-home[data-home-opening] [data-opening-part="title"] {
+  [data-page-opening] [data-opening-part="title"] {
     display: inline-block;
   }
 
-  .resort-home[data-home-opening] [data-opening-part="title-accent"] {
+  [data-page-opening] [data-opening-part="title-accent"] {
     --text-direction: 1;
     animation-delay: calc(var(--opening-hold) + 440ms);
   }
 
-  .resort-home[data-home-opening]
+  [data-page-opening]
     :is(
       [data-opening-part="label"],
       [data-opening-part="copy"],
@@ -771,20 +776,20 @@
     animation: resort-text-rise 960ms var(--entrance-ease) calc(var(--opening-hold) + 640ms) both;
   }
 
-  .resort-home[data-home-opening] [data-opening-part="actions"] {
+  [data-page-opening] [data-opening-part="actions"] {
     animation-delay: calc(var(--opening-hold) + 810ms);
   }
 
-  .resort-home[data-home-opening] [data-opening-part="model"] {
+  .resort-home[data-page-opening] [data-opening-part="model"] {
     animation: resort-model-settle 1430ms var(--entrance-ease) calc(var(--opening-hold) - 350ms)
       both;
   }
 
-  .resort-home[data-home-opening] .resort-nav-row {
+  [data-page-opening] .resort-nav-row {
     animation: resort-fade-in 750ms ease-out var(--opening-hold) both;
   }
 
-  .resort-home
+  .resort-content
     [data-resort-reveal="entering"]:is(
       [data-resort-reveal-kind="copy"],
       [data-resort-reveal-kind="paragraph"],
@@ -794,7 +799,7 @@
       both;
   }
 
-  .resort-home
+  .resort-content
     [data-resort-reveal="entering"]:is(
       [data-resort-reveal-kind="heading"],
       [data-resort-reveal-kind="label"]
@@ -804,7 +809,7 @@
       var(--resort-reveal-delay, 0s) both;
   }
 
-  .resort-home [data-resort-reveal-kind="label"] {
+  .resort-content [data-resort-reveal-kind="label"] {
     --text-direction: 1;
   }
 
@@ -825,7 +830,7 @@
   }
 
   @media (max-aspect-ratio: 11/10) {
-    .resort-home[data-home-opening] {
+    [data-page-opening] {
       --text-travel: clamp(3rem, 24vw, 8rem);
     }
   }

@@ -662,6 +662,66 @@ export function ResortMain({ children }: { children: ReactNode }) {
   );
 }
 
+export function ResortFrame({ home = false, children }: { home?: boolean; children: ReactNode }) {
+  const [opening, setOpening] = useState(true);
+
+  useEffect(() => {
+    const finish = () => setOpening(false);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const beyondOpening = () => window.scrollY > 16;
+    if (motion.matches || beyondOpening() || (location.hash && location.hash !== "#top")) {
+      finish();
+      return;
+    }
+
+    const listeners = new AbortController();
+    const options = { once: true, signal: listeners.signal };
+    for (const event of ["pointerdown", "keydown"] as const) {
+      window.addEventListener(event, finish, options);
+    }
+    const finishAfterScroll = () => {
+      if (beyondOpening()) finish();
+    };
+    window.addEventListener("scroll", finishAfterScroll, {
+      passive: true,
+      signal: listeners.signal,
+    });
+    motion.addEventListener("change", finish, options);
+    const timeout = window.setTimeout(finish, home ? 4300 : 2500);
+    return () => {
+      listeners.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [home]);
+
+  return (
+    <div
+      id="top"
+      className={home ? "resort-home bg-background" : "resort-page bg-background"}
+      data-page-opening={opening || undefined}
+    >
+      {opening && (
+        <div className="resort-opening" aria-hidden="true">
+          {Array.from({ length: 7 }, (_, index) => (
+            <div
+              className="resort-opening-panel"
+              key={index}
+              style={{ animationDelay: `calc(var(--opening-hold) - ${index * 48}ms)` }}
+            />
+          ))}
+          <div className="resort-opening-brand">
+            <ResidenceWordmark />
+            <span className="resort-opening-progress" />
+          </div>
+        </div>
+      )}
+      <Header wide={home} />
+      <ResortMain>{children}</ResortMain>
+      <Footer showVisitCta={false} />
+    </div>
+  );
+}
+
 export function ResortPage({
   title,
   image,
@@ -673,44 +733,44 @@ export function ResortPage({
   intro: string;
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+
   return (
-    <div id="top" className="bg-background">
-      <Header />
-      <ResortMain>
-        <section className="resort-hero resort-page-hero relative isolate overflow-hidden bg-deep px-4 pt-12 pb-12 text-primary-foreground md:px-6 md:pt-20 md:pb-20">
-          <img
-            src={image}
-            alt=""
-            fetchPriority="high"
-            className="resort-hero-image absolute inset-0 -z-20 h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-deep via-deep/85 to-deep/40" />
-          <div className="resort-hero-copy mx-auto max-w-[80rem]">
+    <ResortFrame key={pathname}>
+      <section className="resort-hero resort-page-hero relative isolate overflow-hidden bg-deep px-4 pt-12 pb-12 text-primary-foreground md:px-6 md:pt-20 md:pb-20">
+        <img
+          src={image}
+          alt=""
+          fetchPriority="high"
+          className="resort-hero-image absolute inset-0 -z-20 h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-deep via-deep/85 to-deep/40" />
+        <div className="resort-hero-copy mx-auto max-w-[80rem]">
+          <p
+            data-opening-part="label"
+            className="text-xs font-semibold tracking-wider text-accent uppercase"
+          >
+            {brand} · Demo property
+          </p>
+          <h1 className="mt-2 text-4xl font-semibold md:text-5xl">
+            <span data-opening-part="title">{title}</span>
+          </h1>
+          {intro && (
             <p
-              data-reveal-item
-              className="text-xs font-semibold tracking-wider text-accent uppercase"
+              data-opening-part="copy"
+              className="mt-4 max-w-xl text-sm leading-relaxed text-primary-foreground/90 md:text-base"
             >
-              {brand} · Demo property
+              {intro}
             </p>
-            <h1 className="mt-2 text-4xl font-semibold md:text-5xl">{title}</h1>
-            {intro && (
-              <p
-                data-reveal-item
-                className="mt-4 max-w-xl text-sm leading-relaxed text-primary-foreground/90 md:text-base"
-              >
-                {intro}
-              </p>
-            )}
-            {/\/exterior-[^/]+\.webp(?:[?#]|$)/.test(image) && (
-              <p data-reveal-item className="mt-4 text-[11px] text-primary-foreground/80">
-                Architectural visualisation
-              </p>
-            )}
-          </div>
-        </section>
-        {children}
-      </ResortMain>
-      <Footer showVisitCta={false} />
-    </div>
+          )}
+          {/\/exterior-[^/]+\.webp(?:[?#]|$)/.test(image) && (
+            <p data-opening-part="copy" className="mt-4 text-[11px] text-primary-foreground/80">
+              Architectural visualisation
+            </p>
+          )}
+        </div>
+      </section>
+      {children}
+    </ResortFrame>
   );
 }

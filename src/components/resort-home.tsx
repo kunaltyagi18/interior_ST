@@ -35,13 +35,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Footer, Header, ResortMain } from "@/components/resort-contact";
+import { ResortFrame } from "@/components/resort-contact";
 import { brand, demoAsset, demoImage, demoImageSet } from "@/lib/resort-site";
 
 import { ApartmentTour, TourHighlights } from "@/components/apartment-tour";
 import { BrandShowcase } from "@/components/brand-showcase";
 import { DesignStory } from "@/components/design-story";
-import { ResidenceWordmark } from "@/components/residence-wordmark";
 
 const twoBedroomEnquiry = "/contact?subject=2bhk#enquiry";
 const apartmentCards = [
@@ -1473,73 +1472,22 @@ export function ExploreResidence() {
 }
 
 export function Resort() {
-  const [opening, setOpening] = useState(true);
-
-  useEffect(() => {
-    const finish = () => setOpening(false);
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const beyondOpening = () => window.scrollY > 16;
-    if (motion.matches || beyondOpening() || (location.hash && location.hash !== "#top")) {
-      finish();
-      return;
-    }
-
-    // Let an input or a restored scroll position dismiss the opening immediately.
-    const listeners = new AbortController();
-    const options = { once: true, signal: listeners.signal };
-    for (const event of ["pointerdown", "keydown"] as const) {
-      window.addEventListener(event, finish, options);
-    }
-    const finishAfterScroll = () => {
-      if (beyondOpening()) finish();
-    };
-    window.addEventListener("scroll", finishAfterScroll, {
-      passive: true,
-      signal: listeners.signal,
-    });
-    motion.addEventListener("change", finish, options);
-    const timeout = window.setTimeout(finish, 4300);
-    return () => {
-      listeners.abort();
-      window.clearTimeout(timeout);
-    };
-  }, []);
-
   return (
-    <div id="top" className="resort-home bg-background" data-home-opening={opening || undefined}>
-      {opening && (
-        <div className="resort-opening" aria-hidden="true">
-          {Array.from({ length: 7 }, (_, index) => (
-            <div
-              className="resort-opening-panel"
-              key={index}
-              style={{ animationDelay: `calc(var(--opening-hold) - ${index * 48}ms)` }}
-            />
-          ))}
-          <div className="resort-opening-brand">
-            <ResidenceWordmark />
-            <span className="resort-opening-progress" />
-          </div>
-        </div>
-      )}
-      <Header wide />
-      <ResortMain>
-        <ApartmentTour />
-        <TourHighlights />
-        <AboutIntro />
-        <WhyChooseUs />
-        <div className="resort-compact-specifications bg-secondary">
-          <Specifications
-            compact={false}
-            className="mx-auto max-w-[82rem] px-4 py-12 md:px-6 md:py-16"
-          />
-        </div>
-        <DesignStory />
-        <GalleryPreview />
-        <BrandShowcase />
-        <VisitBanner />
-      </ResortMain>
-      <Footer showVisitCta={false} />
-    </div>
+    <ResortFrame home>
+      <ApartmentTour />
+      <TourHighlights />
+      <AboutIntro />
+      <WhyChooseUs />
+      <div className="resort-compact-specifications bg-secondary">
+        <Specifications
+          compact={false}
+          className="mx-auto max-w-[82rem] px-4 py-12 md:px-6 md:py-16"
+        />
+      </div>
+      <DesignStory />
+      <GalleryPreview />
+      <BrandShowcase />
+      <VisitBanner />
+    </ResortFrame>
   );
 }

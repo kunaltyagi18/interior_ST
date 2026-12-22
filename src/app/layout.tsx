@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   } as CSSProperties;
 
   return (
-    <html lang="en" style={mediaStyles}>
+    <html lang="en" data-scroll-behavior="smooth" style={mediaStyles}>
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

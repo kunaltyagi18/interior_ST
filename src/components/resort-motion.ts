@@ -1,6 +1,6 @@
 import "lenis/dist/lenis.css";
 
-const headingSelector = ".resort-page-hero h1, section:not([data-design-story]) h2, #gallery h3";
+const headingSelector = "section:not([data-design-story]) h2, #gallery h3";
 const imageSelector = [
   "[data-scroll-image] > :is(img, .resort-floor-plan-frame)",
   "figure[data-scroll-image] img",
@@ -27,9 +27,9 @@ function observeReveals(content: HTMLElement) {
   if (!("IntersectionObserver" in window)) return;
 
   const home = content.closest(".resort-home") !== null;
-  const labelSelector = home ? "section :is([data-reveal-label], .eyebrow)" : "";
-  const paragraphSelector = home ? "section :is(h2, #gallery h3) + p" : "";
-  const actionsSelector = home ? "[data-reveal-actions]" : "";
+  const labelSelector = "section :is([data-reveal-label], .eyebrow)";
+  const paragraphSelector = "section :is(h2, #gallery h3) + p";
+  const actionsSelector = "[data-reveal-actions]";
   const scrollText =
     home &&
     CSS.supports("animation-timeline: view()") &&
@@ -92,9 +92,9 @@ function observeReveals(content: HTMLElement) {
       : element.matches(headingSelector)
         ? "heading"
         : "copy";
-    if (home && element.matches(labelSelector)) kind = "label";
-    if (home && element.matches(paragraphSelector)) kind = "paragraph";
-    if (home && element.matches(actionsSelector)) kind = "actions";
+    if (element.matches(labelSelector)) kind = "label";
+    if (element.matches(paragraphSelector)) kind = "paragraph";
+    if (element.matches(actionsSelector)) kind = "actions";
     // Scroll timelines own the primary copy. Leave the timed reveal on
     // photos, cards and browsers that lack support for scroll timelines.
     if (scrollText && (element.matches(itemSelector) || (kind !== "image" && kind !== "copy"))) {
