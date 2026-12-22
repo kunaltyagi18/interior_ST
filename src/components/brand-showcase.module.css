@@ -27,7 +27,7 @@
 }
 
 .header em {
-  color: #782620;
+  color: var(--gold-ink);
 }
 
 .header p {
@@ -120,7 +120,7 @@
 }
 
 .tile[data-wordmark="italic"] {
-  color: #782620;
+  color: var(--gold-ink);
   font-style: italic;
 }
 

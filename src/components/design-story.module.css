@@ -1,7 +1,7 @@
 .story {
   --story-top: 69px;
-  --story-accent: #f39c9e;
-  background: #15110f;
+  --story-accent: var(--accent);
+  background: var(--deep);
   color: var(--primary-foreground);
   scroll-margin-top: var(--story-top);
 }

@@ -1455,7 +1455,7 @@ export function ExploreResidence() {
     >
       <div className="mx-auto max-w-[82rem] px-4 py-12 md:px-6 md:py-16">
         <h2 id="explore-residence-heading" className="mb-7 text-primary">
-          Explore the <em className="text-[#782620]">residence</em>
+          Explore the <em className="text-[color:var(--gold-ink)]">residence</em>
         </h2>
         <div className="grid gap-5 md:grid-cols-3">
           {links.map(({ title, image, alt, description, href, action }) => (

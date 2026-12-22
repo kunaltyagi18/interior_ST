@@ -7,7 +7,6 @@
   --edge: clamp(1rem, 2vw, 2.5rem);
   --nav-width: clamp(3.25rem, 4vw, 3.65rem);
   --height: calc(100dvh - var(--header));
-  --wine: #782620;
   --brass: #eabe7d;
   position: relative;
   min-height: calc(var(--height) + clamp(3052px, 436svh, 4905px));
@@ -48,7 +47,7 @@
 .highlights {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  background: #171411;
+  background: var(--deep);
   color: var(--primary-foreground);
 }
 .highlightViewport {
@@ -109,7 +108,7 @@
   justify-content: center;
   gap: 0.35rem;
   border-inline-start: 1px solid rgb(255 255 255 / 14%);
-  background: #171411;
+  background: var(--deep);
   color: var(--primary-foreground);
 }
 .highlightToggle:hover {
@@ -154,7 +153,7 @@
 }
 .intro em {
   display: block;
-  color: var(--wine);
+  color: var(--gold-ink);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -195,7 +194,7 @@
   text-decoration-color: #ad7335;
 }
 .plan:hover {
-  color: var(--wine);
+  color: var(--gold-ink);
 }
 .model {
   position: relative;
