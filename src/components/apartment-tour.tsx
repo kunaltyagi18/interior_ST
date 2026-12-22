@@ -16,7 +16,7 @@ import {
   Trees,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { brand, demoImage } from "@/lib/resort-site";
+import { brand, demoAsset, demoImage, demoImageSet, localDemoAsset } from "@/lib/resort-site";
 import styles from "./apartment-tour.module.css";
 
 // Coordinates are percentages of the uncropped apartment render.
@@ -174,6 +174,7 @@ export function ApartmentTour() {
     let passWheel = false;
     let swipe: { x: number; y: number; handled: boolean } | null = null;
     let pendingStop: number | null = null;
+    let filmFile: string | null = null;
     let filmWait: ReturnType<typeof setTimeout> | undefined;
     let jump: { from: number; start: number; duration: number } | null = null;
 
@@ -284,9 +285,8 @@ export function ApartmentTour() {
 
     const loadFilm = () => {
       if (!reduced.matches && !film.hasAttribute("src")) {
-        film.src = compact.matches
-          ? "/demo/imagery/haven-walk-mobile.mp4"
-          : "/demo/imagery/haven-walk.mp4?v=1440p-optimized";
+        filmFile = compact.matches ? "haven-walk-mobile.mp4" : "haven-walk.mp4";
+        film.src = demoAsset(filmFile);
       }
     };
 
@@ -426,8 +426,15 @@ export function ApartmentTour() {
       if (pinned && current) visit(current);
     };
 
+    const recoverFilm = () => {
+      configure();
+      if (filmFile && film.getAttribute("src") !== localDemoAsset(filmFile)) {
+        film.src = localDemoAsset(filmFile);
+      }
+    };
+
     film.addEventListener("loadeddata", configure);
-    film.addEventListener("error", configure);
+    film.addEventListener("error", recoverFilm);
     film.addEventListener("seeked", seek);
     section.addEventListener("wheel", wheel, { passive: false });
     section.addEventListener("touchstart", startSwipe, { passive: true });
@@ -444,7 +451,7 @@ export function ApartmentTour() {
       cancelAnimationFrame(raf);
       film.pause();
       film.removeEventListener("loadeddata", configure);
-      film.removeEventListener("error", configure);
+      film.removeEventListener("error", recoverFilm);
       film.removeEventListener("seeked", seek);
       section.removeEventListener("wheel", wheel);
       section.removeEventListener("touchstart", startSwipe);
@@ -497,7 +504,7 @@ export function ApartmentTour() {
                 <DialogContent className="max-h-[90dvh] overflow-auto sm:max-w-3xl">
                   <DialogTitle>Sample 1 BHK · 620 sq. ft.</DialogTitle>
                   <img
-                    src="/demo/imagery/st-residence-floor-plan.png"
+                    src={demoAsset("st-residence-floor-plan.png")}
                     alt="Sample one-bedroom floor plan"
                     className="max-h-[70dvh] w-full object-contain"
                   />
@@ -520,6 +527,8 @@ export function ApartmentTour() {
           >
             <img
               src={demoImage("haven-blueprint")}
+              srcSet={demoImageSet("haven-blueprint", [480, 800, 1120, 1400])}
+              sizes="(max-width: 639px) 85vw, (max-width: 980px) 65vw, min(68vw, 82rem)"
               alt="Sample 1 BHK with kitchen on the left, living room in front of the bedroom and a balcony on the right"
               width={1402}
               height={1122}
@@ -567,7 +576,7 @@ export function ApartmentTour() {
                 draggable={false}
               />
               {!animated && room && (
-                <img src={demoImage("haven-" + room.photo)} alt="" draggable={false} />
+                <img src={demoImage("haven-" + room.photo, 960)} alt="" draggable={false} />
               )}
             </div>
             <button className={styles["back"]} onClick={() => visit(0)}>
@@ -593,7 +602,7 @@ export function ApartmentTour() {
                 onClick={() => visit(0)}
                 aria-label="Return to the 3D layout"
               >
-                <img src={demoImage("haven-blueprint")} alt="" width={1402} height={1122} />
+                <img src={demoImage("haven-blueprint", 320)} alt="" width={1402} height={1122} />
                 <span
                   className={styles["dot"]}
                   style={animated ? undefined : { left: room.x + "%", top: room.y + "%" }}

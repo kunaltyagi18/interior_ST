@@ -701,7 +701,7 @@ export function ResortPage({
                 {intro}
               </p>
             )}
-            {image.startsWith("/demo/imagery/exterior-") && (
+            {/\/exterior-[^/]+\.webp(?:[?#]|$)/.test(image) && (
               <p data-reveal-item className="mt-4 text-[11px] text-primary-foreground/80">
                 Architectural visualisation
               </p>

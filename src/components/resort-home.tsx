@@ -36,7 +36,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Footer, Header, ResortMain } from "@/components/resort-contact";
-import { brand, demoImage } from "@/lib/resort-site";
+import { brand, demoAsset, demoImage, demoImageSet } from "@/lib/resort-site";
 
 import { ApartmentTour } from "@/components/apartment-tour";
 import { BrandShowcase } from "@/components/brand-showcase";
@@ -176,13 +176,15 @@ function Photo({
   caption,
   plan,
   tile,
+  sizes,
 }: {
   file: string;
   caption: string;
   plan?: "residence" | "site";
   tile?: string;
+  sizes?: string;
 }) {
-  const src = plan === "site" ? "/demo/imagery/" + file + ".png" : demoImage(file);
+  const src = plan === "site" ? demoAsset(`${file}.png`) : demoImage(file);
 
   return (
     <Dialog>
@@ -201,7 +203,16 @@ function Photo({
             <ResidenceRender src={src} />
           ) : (
             <img
-              src={src}
+              src={plan ? src : demoImage(file, 960)}
+              srcSet={plan ? undefined : demoImageSet(file, [320, 480, 960])}
+              sizes={
+                plan
+                  ? undefined
+                  : (sizes ??
+                    (tile?.includes("col-span-2")
+                      ? "(max-width: 767px) 100vw, 50vw"
+                      : "(max-width: 767px) 50vw, 25vw"))
+              }
               alt={caption}
               loading="lazy"
               className={
@@ -826,7 +837,7 @@ function Specifications({ compact, className = "" }: { compact: boolean; classNa
               {!compact && (
                 <div className="relative overflow-hidden">
                   <img
-                    src={demoImage(file)}
+                    src={demoImage(file, 480)}
                     alt=""
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
@@ -1330,7 +1341,13 @@ function GalleryPreview() {
         <GalleryHeading />
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {previews.map(([file, caption]) => (
-            <Photo key={file} file={file} caption={caption} tile="aspect-[4/5] sm:aspect-[4/3]" />
+            <Photo
+              key={file}
+              file={file}
+              caption={caption}
+              tile="aspect-[4/5] sm:aspect-[4/3]"
+              sizes="(min-width: 82rem) 20rem, 25vw"
+            />
           ))}
         </div>
         <div className="mt-6 flex justify-center" data-reveal-actions>

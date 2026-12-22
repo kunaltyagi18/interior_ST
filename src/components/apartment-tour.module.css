@@ -39,7 +39,7 @@
   z-index: -1;
   background:
     linear-gradient(105deg, rgb(250 245 238 / 95%), rgb(255 254 250 / 81%)),
-    url("/demo/imagery/living-furnished.webp") center 56% / cover no-repeat;
+    var(--tour-background) center 56% / cover no-repeat;
   pointer-events: none;
   content: "";
 }
@@ -515,6 +515,11 @@
 @media (max-width: 767px), (pointer: coarse) {
   .track {
     min-height: calc(var(--height) + clamp(1250px, 210svh, 2000px));
+  }
+}
+@media (max-width: 767px) {
+  .scene::before {
+    --tour-background: var(--tour-background-compact);
   }
 }
 @media (max-aspect-ratio: 11/10) {

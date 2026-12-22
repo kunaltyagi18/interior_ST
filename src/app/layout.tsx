@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { brand } from "@/lib/resort-site";
+import type { CSSProperties, ReactNode } from "react";
+import { brand, demoAsset, demoImage } from "@/lib/resort-site";
 import "../styles.css";
 
 export const metadata: Metadata = {
   title: { default: brand, template: "%s | " + brand },
-  icons: { icon: { url: "/demo/imagery/st-residence-tab.png", type: "image/png", sizes: "96x96" } },
+  icons: { icon: { url: demoAsset("st-residence-tab.png"), type: "image/png", sizes: "96x96" } },
   openGraph: { type: "website" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const mediaStyles = {
+    "--apartment-sketch": `url("${demoImage("apartment-sketch", 1440)}")`,
+    "--construction-sketch": `url("${demoImage("mivan-construction-sketch", 1440)}")`,
+    "--pricing-sketch": `url("${demoImage("pricing-floorplan-sketch", 1440)}")`,
+    "--tour-background": `url("${demoImage("living-furnished", 1440)}")`,
+    "--tour-background-compact": `url("${demoImage("living-furnished", 768)}")`,
+  } as CSSProperties;
+
   return (
-    <html lang="en">
+    <html lang="en" style={mediaStyles}>
       <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
