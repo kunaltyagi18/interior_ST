@@ -1182,22 +1182,37 @@ export function WhyChooseUs() {
     {
       icon: Home,
       title: "1 & 2 BHK Layouts",
-      copy: "Explore sample homes of 620 and 960 sq. ft.",
+      copy: "Compare the 620 sq. ft. 1 BHK and 960 sq. ft. 2 BHK to find a layout that fits your daily routine.",
     },
     {
       icon: HardHat,
       title: "Interior Finishes",
-      copy: "Stone countertops and warm oak joinery.",
+      copy: "See stone countertops and oak joinery in the kitchen, alongside neutral finishes in the living room.",
+    },
+    {
+      icon: Fence,
+      title: "Private Balcony",
+      copy: "Step from the 1 BHK bedroom onto a five-foot-wide balcony with space for a chair and plants.",
     },
     {
       icon: ShieldCheck,
       title: "Family Amenities",
-      copy: "A pool, fitness area and children’s play space.",
+      copy: "Explore the courtyard pool, outdoor fitness area and dedicated play space for children.",
+    },
+    {
+      icon: Trees,
+      title: "Landscaped Courtyard",
+      copy: "Garden paths connect the buildings, with shaded seating for a break outdoors and space for a short walk.",
     },
     {
       icon: Route,
       title: "Arrival & Access",
-      copy: "Visitor parking, garden paths and shared entrances.",
+      copy: "Follow the sample site plan from visitor parking to the shared entrances along the courtyard paths.",
+    },
+    {
+      icon: Maximize,
+      title: "Virtual Apartment Tour",
+      copy: "Walk through the furnished 1 BHK and use the floor plan to see where each room sits.",
     },
   ];
 
@@ -1207,14 +1222,14 @@ export function WhyChooseUs() {
       aria-labelledby="why-choose-heading"
       className="scroll-mt-[65px] bg-deep text-primary-foreground sm:scroll-mt-[69px]"
     >
-      <div className="mx-auto grid max-w-[82rem] gap-8 px-5 py-12 md:px-8 md:py-16 lg:min-h-[41rem] lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 xl:min-h-[43rem]">
+      <div className="mx-auto grid max-w-[82rem] gap-8 px-5 py-12 md:px-8 md:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12">
         <div>
           <div>
             <p
               data-reveal-label
               className="text-xs font-semibold tracking-[0.18em] text-accent uppercase"
             >
-              {brand}
+              Residence Highlights
             </p>
             <h2
               id="why-choose-heading"
@@ -1223,7 +1238,8 @@ export function WhyChooseUs() {
               Why Choose Us
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-primary-foreground/80">
-              See how the sample homes and shared spaces are laid out.
+              Get to know {brand} by comparing the sample homes, interior finishes and shared spaces
+              around the courtyard.
             </p>
           </div>
           <div data-reveal-actions className="mt-5 flex flex-wrap gap-2.5">
@@ -1242,12 +1258,14 @@ export function WhyChooseUs() {
             {reasons.map(({ icon: Icon, title, copy }) => (
               <article
                 key={title}
-                className="flex items-start gap-3 border-t border-white/15 py-3.5 sm:py-4 lg:py-5"
+                className="flex items-start gap-3 border-t border-white/15 py-3.5 sm:py-4 sm:last:odd:col-span-2"
               >
-                <Icon size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                <Icon size={20} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                 <div>
-                  <h3 className="font-sans text-sm font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-primary-foreground/75">{copy}</p>
+                  <h3 className="font-sans text-sm font-semibold lg:text-base">{title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-primary-foreground/75 lg:text-base">
+                    {copy}
+                  </p>
                 </div>
               </article>
             ))}
