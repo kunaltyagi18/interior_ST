@@ -1324,7 +1324,7 @@ function VisitBanner() {
         <Link
           href="/contact?subject=visit#enquiry"
           data-reveal-actions
-          className="mt-7 inline-flex min-h-[3.75rem] w-full max-w-[20rem] items-center justify-center rounded-full bg-accent px-6 py-3 font-serif text-lg leading-tight font-semibold tracking-[0.12em] text-accent-foreground uppercase transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          className="mt-7 inline-flex min-h-11 w-full max-w-64 items-center justify-center rounded-full bg-accent px-6 py-2 font-serif text-lg leading-tight font-semibold tracking-[0.12em] text-accent-foreground uppercase transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           Plan Your Visit
         </Link>
